@@ -90,7 +90,13 @@ class hspOlstr:
                 print(f"Kullanıcı adı ({self.usernam}) zaten kullanımda!")
                 return False
             
-            with open(dosya_adi, mode="a", newline="", encoding="utf-8") as doosya:
+            with open(dosya_adi, mode="a+", newline="", encoding="utf-8") as doosya:
+                doosya.seek(0, os.SEEK_END)
+                if doosya.tell() > 0:
+                    doosya.seek(doosya.tell() - 1, os.SEEK_SET)
+                    if doosya.read(1) != "\n":
+                        doosya.write("\n")
+                
                 basliklar = ["Kullanici_adi", "Sifre","Bakiye"]
                 yaz = csv.DictWriter(doosya, fieldnames=basliklar)
                 
@@ -120,55 +126,55 @@ class GirisYap:
                         return False
         return False
         
-while True:
-    a = input("""
-              1- Giriş Yap
-              2- Kayıt Ol
-              3- Çıkış yap
-              Hangi İşlemi Yapmak İstersiniz? """)
-    if a == "1":
-        kadi = input("Kullanıcı Adınızı Giriniz: ")
-        passw = input("Şifrenizi Giriniz: ")
-        is_var = GirisYap(kadi,passw)
-        if is_var.giris_kntrl():
-            print("Giriş Başarılı, İşlem Sayfasına Yönlendiriliyorsunuz...\n")
-            while True:
-                b = input("""
-                    1- Para Çek
-                    2- Para Yatır
-                    3- Bakiye Görüntüle
-                    4- Çıkış yap
-                    Hangi İşlemi Yapmak İstersiniz: """)
-                if b == "1":
-                    kullanici = Hesap(kadi)
-                    kullanici.paraCek()
-                elif b == "2":
-                    kullanici = Hesap(kadi)
-                    kullanici.paraYat()
-                elif b == "3":
-                    with open("csv/veritabani.csv",mode="r",encoding="utf-8") as dosya:
-                        bakioku = csv.DictReader(dosya)
-                        for satir in bakioku:
-                            if satir["Kullanici_adi"] == kadi:
-                                print(f"Güncel Bakiyeniz: {satir['Bakiye']} Tl.")
-                elif b == "4":
-                    break
-                else:
-                    print("Hatalı Giriş Yaptınız!")
+    while True:
+        a = input("""
+                  1- Giriş Yap
+                  2- Kayıt Ol
+                  3- Çıkış yap
+                  Hangi İşlemi Yapmak İstersiniz? """)
+        if a == "1":
+            kadi = input("Kullanıcı Adınızı Giriniz: ")
+            passw = input("Şifrenizi Giriniz: ")
+            is_var = GirisYap(kadi,passw)
+            if is_var.giris_kntrl():
+                print("Giriş Başarılı, İşlem Sayfasına Yönlendiriliyorsunuz...\n")
+                while True:
+                    b = input("""
+                        1- Para Çek
+                        2- Para Yatır
+                        3- Bakiye Görüntüle
+                        4- Çıkış yap
+                        Hangi İşlemi Yapmak İstersiniz: """)
+                    if b == "1":
+                        kullanici = Hesap(kadi)
+                        kullanici.paraCek()
+                    elif b == "2":
+                        kullanici = Hesap(kadi)
+                        kullanici.paraYat()
+                    elif b == "3":
+                        with open("csv/veritabani.csv",mode="r",encoding="utf-8") as dosya:
+                            bakioku = csv.DictReader(dosya)
+                            for satir in bakioku:
+                                if satir["Kullanici_adi"] == kadi:
+                                    print(f"Güncel Bakiyeniz: {satir['Bakiye']} Tl.")
+                    elif b == "4":
+                        break
+                    else:
+                        print("Hatalı Giriş Yaptınız!")
+            else:
+                print("Şifre veya Kullanıcı adı hatalı")
+        elif a == "2":
+            k_adi = input("Kullanıcı Adınızı Giriniz: ")
+            sifre = input("Koymak İstediğiniz Şifreyi Yazınız: ")
+            ksifre = input("Şifreyi Yeniden Giriniz: ")
+            yeni_kullanici = hspOlstr(usernam=k_adi,passw=sifre,kpassw=ksifre)
+            auth = yeni_kullanici.kayit()
+            
+            if auth:
+                print("Kaydınız Başarılı Giriş Ekranına Yönlendiriliyorsunuz...\n")
+            else:
+                print("Kaydınız Başarısız Yeniden Deneyin...\n")
+        elif a == "3":
+            break
         else:
-            print("Şifre veya Kullanıcı adı hatalı")
-    elif a == "2":
-        k_adi = input("Kullanıcı Adınızı Giriniz: ")
-        sifre = input("Koymak İstediğiniz Şifreyi Yazınız: ")
-        ksifre = input("Şifreyi Yeniden Giriniz: ")
-        yeni_kullanici = hspOlstr(usernam=k_adi,passw=sifre,kpassw=ksifre)
-        auth = yeni_kullanici.kayit()
-        
-        if auth:
-            print("Kaydınız Başarılı Giriş Ekranına Yönlendiriliyorsunuz...\n")
-        else:
-            print("Kaydınız Başarısız Yeniden Deneyin...\n")
-    elif a == "3":
-        break
-    else:
-        print("Doğru Giriş Yapınız!!!")
+            print("Doğru Giriş Yapınız!!!")
